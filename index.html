@@ -133,8 +133,8 @@ window.ironMusic = (() => {
   };
 })();
 </script>
-<script src="sounds.js?v=1.15.0"></script>
-<script src="godot.js?v=1.15.0"></script>
+<script src="sounds.js?v=1.16.0"></script>
+<script src="godot.js?v=1.16.0"></script>
 <script>
 {
 // In Safari the browser's own bars stay. From the home screen there are none.
@@ -143,7 +143,7 @@ if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone)
 // Ask the phone to keep the saved game.
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 const say = t => { document.getElementById('msg').textContent = t; };
-const files = [['godot.wasm', 22075910], ['game.bin?v=1.15.0', 6500527]];
+const files = [['godot.wasm', 22075910], ['game.bin?v=1.16.0', 6507503]];
 const total = files.reduce((n, f) => n + f[1], 0);
 const got = {};
 const grab = async ([name]) => {
@@ -167,8 +167,8 @@ const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 const unlock = (key, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12));
 const tryWord = async w => {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(w.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes('kHU6+0GtvS8WytXUUl8Bdg=='), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  try { await unlock(key, bytes('iWiB1s6/rJUjHYXnqO5tENenZMFPxydU8Q/MmygzYQQ=')); return key; } catch { return null; }
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes('IDBBjMWv3asDxKPWYC3+Og=='), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  try { await unlock(key, bytes('jAnUne9Nj4jFTxd1u1M9L2ftU3QwHvniqMpoIHNdppM=')); return key; } catch { return null; }
 };
 const keep = w => { try { localStorage.setItem('kryzgarde-word', w); } catch {} };
 const askWord = async () => {
