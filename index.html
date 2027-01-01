@@ -24,6 +24,9 @@ p{margin:0;max-width:34em}
 #edges{position:fixed;visibility:hidden;width:0;height:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #turn{pointer-events:none;transition:opacity .6s;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));translate:-50%;background:#10162ae6;border:1px solid #6d5a33;border-radius:8px;padding:8px 14px;display:none;width:max-content;max-width:90vw}
 @media(orientation:portrait) and (max-width:700px){#turn{display:block}}
+#name{position:fixed;z-index:5;box-sizing:border-box;margin:0;padding:0 14px;font:20px Georgia,serif;color:#f1ead8;background:#14100c;border:2px solid #7a5f36;border-radius:3px;outline:none;-webkit-appearance:none;appearance:none}
+#name:focus{border-color:#e8c069;left:50%!important;top:calc(14px + env(safe-area-inset-top,0px))!important;width:min(360px,80vw)!important;height:48px!important;translate:-50%}
+#name[hidden]{display:none}
 #ask{display:grid;justify-items:center;gap:10px}
 #ask[hidden]{display:none}
 #ask input{font:20px Georgia,serif;text-align:center;width:220px;padding:10px;border-radius:8px;border:1px solid #6d5a33;background:#0e111c;color:#f1ead8}
@@ -33,6 +36,7 @@ p{margin:0;max-width:34em}
 </head>
 <body>
 <canvas id="canvas" tabindex="0"></canvas>
+<input id="name" hidden type="text" maxlength="14" aria-label="Your name" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="done">
 <div id="edges"></div>
 <div id="load"><h1>Banners of Kryzgarde</h1><div id="bar"><div id="fill"></div></div><p id="msg">Loading the game</p><p id="tip"></p>
 <form id="ask" hidden><label for="word">What is the secret word?</label><input id="word" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><button>Enter</button><p id="no" role="alert"></p></form></div>
@@ -40,6 +44,23 @@ p{margin:0;max-width:34em}
 <script>
 // How much of each side is under a notch or the app's own bar: left, top, right, bottom, as parts of the whole.
 window.phonePage = {
+  // A real text box laid over the one in the game, because a phone only opens its keyboard for one of these.
+  // The game says where it goes (parts of the whole) and reads back what is typed.
+  typing(x, y, w, h, text) {
+    const e = document.getElementById('name');
+    if (e.hidden) {
+      e.hidden = false; e.value = text;
+      e.onfocus = () => setTimeout(() => e.select(), 60);
+      e.onblur = () => setTimeout(() => scrollTo(0, 0), 60);
+      e.onkeydown = k => { k.stopPropagation(); if (k.key === 'Enter') e.blur(); };
+    }
+    e.style.left = x * 100 + '%'; e.style.top = y * 100 + '%'; e.style.width = w * 100 + '%'; e.style.height = h * 100 + '%';
+    return e.value;
+  },
+  typed() {
+    const e = document.getElementById('name');
+    e.blur(); e.hidden = true;
+  },
   // Full screen, where the phone and the app allow it. Only works straight after a tap.
   canFull: () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
   isFull: () => !!(document.fullscreenElement || document.webkitFullscreenElement),
@@ -133,8 +154,8 @@ window.ironMusic = (() => {
   };
 })();
 </script>
-<script src="sounds.js?v=1.17.0"></script>
-<script src="godot.js?v=1.17.0"></script>
+<script src="sounds.js?v=1.17.1"></script>
+<script src="godot.js?v=1.17.1"></script>
 <script>
 {
 // In Safari the browser's own bars stay. From the home screen there are none.
@@ -143,7 +164,7 @@ if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone)
 // Ask the phone to keep the saved game.
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 const say = t => { document.getElementById('msg').textContent = t; };
-const files = [['godot.wasm', 22075910], ['game.bin?v=1.17.0', 6509743]];
+const files = [['godot.wasm', 22075910], ['game.bin?v=1.17.1', 6510255]];
 const total = files.reduce((n, f) => n + f[1], 0);
 const got = {};
 const grab = async ([name]) => {
@@ -167,8 +188,8 @@ const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 const unlock = (key, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12));
 const tryWord = async w => {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(w.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes('gX0QB0PRl3jqbeOzUaPXXQ=='), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  try { await unlock(key, bytes('MLeU9CGEMg+X/ZL6PkRijrWZSvESeFgXZ6QFHN1oDVg=')); return key; } catch { return null; }
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes('hRt+xSWBYwcu8wFCeAXHYg=='), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  try { await unlock(key, bytes('c2l1CpVVtaztYUX17sCVJjfksOpYppn+iR8mcKczCeY=')); return key; } catch { return null; }
 };
 const keep = w => { try { localStorage.setItem('kryzgarde-word', w); } catch {} };
 const askWord = async () => {
