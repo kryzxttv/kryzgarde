@@ -1,4 +1,4 @@
-Banners of Kryzgarde 1.9.0
+Banners of Kryzgarde 1.10.0
 
 Made with Godot Engine (https://godotengine.org/license), under the MIT license:
 
